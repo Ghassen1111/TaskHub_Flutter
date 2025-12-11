@@ -31,8 +31,21 @@ class _ProfileScreenState extends State<ProfileScreen>
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
     return Scaffold(
-      appBar: AppBar(title: const Text('👤 Profil')),
+      appBar: AppBar(
+        leading: Builder(
+          builder: (context) => IconButton(
+            icon: const Icon(Icons.menu),
+            onPressed: () {
+              Scaffold.of(context).openDrawer();
+            },
+            tooltip: 'Ouvrir le menu',
+          ),
+        ),
+        title: const Text('👤 Profil'),
+        elevation: 2,
+      ),
       body: Consumer<AuthProvider>(
         builder: (context, authProvider, _) {
           final currentUser = authProvider.currentUser;
@@ -46,7 +59,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                 children: [
                   CircleAvatar(
                     radius: 60,
-                    backgroundColor: Colors.blue,
+                    backgroundColor: colors.secondary,
                     child: Text(
                       (currentUser?.displayName ?? 'U')[0],
                       style: const TextStyle(fontSize: 48, color: Colors.white),
@@ -66,35 +79,33 @@ class _ProfileScreenState extends State<ProfileScreen>
                         ?.copyWith(color: Colors.grey),
                   ),
                   const SizedBox(height: 32),
-                  SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton.icon(
-                      onPressed: () {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Modifier le profil'),
-                            duration: Duration(seconds: 2),
-                          ),
-                        );
-                      },
-                      icon: const Icon(Icons.edit),
-                      label: const Text('Modifier le profil'),
+                  AnimatedOpacity(
+                    opacity: 1.0,
+                    duration: const Duration(milliseconds: 300),
+                    child: SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton.icon(
+                        onPressed: () {
+                          Navigator.pushNamed(context, '/edit-profile');
+                        },
+                        icon: const Icon(Icons.edit),
+                        label: const Text('Modifier le profil'),
+                      ),
                     ),
                   ),
                   const SizedBox(height: 12),
-                  SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton.icon(
-                      onPressed: () {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Paramètres'),
-                            duration: Duration(seconds: 2),
-                          ),
-                        );
-                      },
-                      icon: const Icon(Icons.settings),
-                      label: const Text('Paramètres'),
+                  AnimatedOpacity(
+                    opacity: 1.0,
+                    duration: const Duration(milliseconds: 300),
+                    child: SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton.icon(
+                        onPressed: () {
+                          Navigator.pushNamed(context, '/settings');
+                        },
+                        icon: const Icon(Icons.settings),
+                        label: const Text('Paramètres'),
+                      ),
                     ),
                   ),
                   const SizedBox(height: 32),
@@ -106,8 +117,10 @@ class _ProfileScreenState extends State<ProfileScreen>
                       },
                       icon: const Icon(Icons.logout),
                       label: const Text('Déconnexion'),
-                      style:
-                          ElevatedButton.styleFrom(backgroundColor: Colors.red),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: colors.secondary,
+                        foregroundColor: Colors.white,
+                      ),
                     ),
                   ),
                 ],

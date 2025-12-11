@@ -9,7 +9,19 @@ class StatisticsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('📊 Statistiques')),
+      appBar: AppBar(
+        leading: Builder(
+          builder: (context) => IconButton(
+            icon: const Icon(Icons.menu),
+            onPressed: () {
+              Scaffold.of(context).openDrawer();
+            },
+            tooltip: 'Ouvrir le menu',
+          ),
+        ),
+        title: const Text('📊 Statistiques'),
+        elevation: 2,
+      ),
       body: Consumer<TaskProvider>(
         builder: (context, taskProvider, _) {
           final tasks = taskProvider.tasks;

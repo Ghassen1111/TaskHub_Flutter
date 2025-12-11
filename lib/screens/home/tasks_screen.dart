@@ -30,9 +30,21 @@ class _TasksScreenState extends State<TasksScreen>
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        // Bouton pour ouvrir le Drawer
+        leading: Builder(
+          builder: (context) => IconButton(
+            icon: const Icon(Icons.menu),
+            onPressed: () => Scaffold.of(context).openDrawer(),
+            tooltip: 'Menu',
+          ),
+        ),
         title: const Text('📋 Mes Tâches'),
+        elevation: 2,
         bottom: TabBar(
           controller: _tabController,
+          indicatorColor: Colors.white,
+          labelColor: Colors.white,
+          unselectedLabelColor: Colors.white70,
           tabs: const [
             Tab(text: 'À faire'),
             Tab(text: 'En cours'),
@@ -47,16 +59,7 @@ class _TasksScreenState extends State<TasksScreen>
           }
 
           if (taskProvider.error != null) {
-            return Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Icon(Icons.error_outline, size: 48, color: Colors.red),
-                  const SizedBox(height: 16),
-                  Text(taskProvider.error ?? 'Erreur'),
-                ],
-              ),
-            );
+            return Center(child: Text(taskProvider.error!));
           }
 
           final todoTasks = taskProvider.tasks
@@ -72,9 +75,9 @@ class _TasksScreenState extends State<TasksScreen>
           return TabBarView(
             controller: _tabController,
             children: [
-              _buildTaskList(todoTasks, context, taskProvider),
-              _buildTaskList(inProgressTasks, context, taskProvider),
-              _buildTaskList(completedTasks, context, taskProvider),
+              _buildTaskList(todoTasks, context),
+              _buildTaskList(inProgressTasks, context),
+              _buildTaskList(completedTasks, context),
             ],
           );
         },
@@ -82,8 +85,7 @@ class _TasksScreenState extends State<TasksScreen>
     );
   }
 
-  Widget _buildTaskList(
-      List<TaskModel> tasks, BuildContext context, TaskProvider taskProvider) {
+  Widget _buildTaskList(List<TaskModel> tasks, BuildContext context) {
     if (tasks.isEmpty) {
       return Center(
         child: Column(
@@ -102,127 +104,63 @@ class _TasksScreenState extends State<TasksScreen>
       itemCount: tasks.length,
       itemBuilder: (context, index) {
         final task = tasks[index];
-        return Card(
-          margin: const EdgeInsets.only(bottom: 12),
-          child: ListTile(
-            title: Text(task.title),
-            subtitle: Text(task.description),
-            trailing: Chip(
-              label: Text(task.priority.toString().split('.').last),
-              backgroundColor: task.priority == TaskPriority.high
-                  ? Colors.red
-                  : task.priority == TaskPriority.medium
-                      ? Colors.orange
-                      : Colors.green,
-              labelStyle: const TextStyle(color: Colors.white),
+        return Hero(
+          // Animation HERO : Tag unique pour la transition
+          tag: 'task_${task.id}',
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 300),
+            curve: Curves.easeInOut,
+            margin: const EdgeInsets.only(bottom: 12),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(12),
+              color: Theme.of(context).cardColor,
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.05),
+                  blurRadius: 4,
+                  offset: const Offset(0, 2),
+                ),
+              ],
             ),
-            onTap: () {
-              _showTaskDetailsDialog(context, task, taskProvider);
-            },
+            child: Material(
+              color: Colors.transparent,
+              child: ListTile(
+                title: Text(task.title,
+                    style: const TextStyle(fontWeight: FontWeight.bold)),
+                subtitle: Text(task.description,
+                    maxLines: 2, overflow: TextOverflow.ellipsis),
+                trailing: Chip(
+                  label: Text(
+                    task.priority.toString().split('.').last.toUpperCase(),
+                    style: const TextStyle(fontSize: 10, color: Colors.white),
+                  ),
+                  backgroundColor: _getPriorityColor(task.priority),
+                ),
+                onTap: () {
+                  Navigator.pushNamed(
+                    context,
+                    '/task-detail',
+                    arguments: task,
+                  );
+                },
+              ),
+            ),
           ),
         );
       },
     );
   }
 
-  void _showTaskDetailsDialog(
-      BuildContext context, TaskModel task, TaskProvider taskProvider) {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Détails de la tâche'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('Titre: ${task.title}'),
-            const SizedBox(height: 8),
-            Text('Description: ${task.description}'),
-            const SizedBox(height: 8),
-            Text('Priorité: ${task.priority.toString().split('.').last}'),
-            const SizedBox(height: 8),
-            Text('Statut: ${task.status.toString().split('.').last}'),
-            const SizedBox(height: 16),
-            const Text('Changer le statut :',
-                style: TextStyle(fontWeight: FontWeight.bold)),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              children: [
-                ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.grey,
-                  ),
-                  onPressed: () async {
-                    final updated = TaskModel(
-                      id: task.id,
-                      userId: task.userId,
-                      title: task.title,
-                      description: task.description,
-                      priority: task.priority,
-                      status: TaskStatus.todo,
-                      dueDate: task.dueDate,
-                      category: task.category,
-                      createdAt: task.createdAt,
-                    );
-                    await taskProvider.updateTask(updated);
-                    if (context.mounted) Navigator.pop(context);
-                  },
-                  child: const Text('À faire'),
-                ),
-                ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.orange,
-                  ),
-                  onPressed: () async {
-                    final updated = TaskModel(
-                      id: task.id,
-                      userId: task.userId,
-                      title: task.title,
-                      description: task.description,
-                      priority: task.priority,
-                      status: TaskStatus.inProgress,
-                      dueDate: task.dueDate,
-                      category: task.category,
-                      createdAt: task.createdAt,
-                    );
-                    await taskProvider.updateTask(updated);
-                    if (context.mounted) Navigator.pop(context);
-                  },
-                  child: const Text('En cours'),
-                ),
-                ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.green,
-                  ),
-                  onPressed: () async {
-                    final updated = TaskModel(
-                      id: task.id,
-                      userId: task.userId,
-                      title: task.title,
-                      description: task.description,
-                      priority: task.priority,
-                      status: TaskStatus.completed,
-                      dueDate: task.dueDate,
-                      category: task.category,
-                      createdAt: task.createdAt,
-                    );
-                    await taskProvider.updateTask(updated);
-                    if (context.mounted) Navigator.pop(context);
-                  },
-                  child: const Text('Terminé'),
-                ),
-              ],
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Fermer'),
-          ),
-        ],
-      ),
-    );
+  Color _getPriorityColor(TaskPriority priority) {
+    switch (priority) {
+      case TaskPriority.high:
+        return Colors.red;
+      case TaskPriority.medium:
+        return Colors.orange;
+      case TaskPriority.low:
+        return Colors.green;
+      default:
+        return Colors.grey;
+    }
   }
 }

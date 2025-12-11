@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../providers/auth_provider.dart';
-import 'register_screen.dart';
-import 'forgot_password_screen.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({Key? key}) : super(key: key);
@@ -141,7 +139,7 @@ class _LoginScreenState extends State<LoginScreen>
                             onPressed: authProvider.isLoading
                                 ? null
                                 : () async {
-                                    final success = await authProvider.login(
+                                    await authProvider.login(
                                       _emailController.text,
                                       _passwordController.text,
                                     );
@@ -163,12 +161,7 @@ class _LoginScreenState extends State<LoginScreen>
                     const SizedBox(height: 16),
                     TextButton(
                       onPressed: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => const ForgotPasswordScreen(),
-                          ),
-                        );
+                        Navigator.pushNamed(context, '/forgot-password');
                       },
                       child: const Text(
                         'Mot de passe oublié ?',
@@ -185,12 +178,7 @@ class _LoginScreenState extends State<LoginScreen>
                         ),
                         TextButton(
                           onPressed: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) => const RegisterScreen(),
-                              ),
-                            );
+                            Navigator.pushNamed(context, '/register');
                           },
                           child: const Text(
                             'Inscrivez-vous',

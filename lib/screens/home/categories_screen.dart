@@ -37,7 +37,19 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('👥 Collaborateurs')),
+      appBar: AppBar(
+        leading: Builder(
+          builder: (context) => IconButton(
+            icon: const Icon(Icons.menu),
+            onPressed: () {
+              Scaffold.of(context).openDrawer();
+            },
+            tooltip: 'Ouvrir le menu',
+          ),
+        ),
+        title: const Text('👥 Collaborateurs'),
+        elevation: 2,
+      ),
       body: FutureBuilder<List<dynamic>>(
         future: _futureUsers,
         builder: (context, snapshot) {
@@ -67,23 +79,31 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
             itemCount: snapshot.data!.length,
             itemBuilder: (context, index) {
               final user = snapshot.data![index];
-              return Card(
+              return AnimatedContainer(
+                duration: Duration(milliseconds: 300 + (index * 50)),
                 margin: const EdgeInsets.only(bottom: 12),
-                child: ListTile(
-                  leading: CircleAvatar(
-                    child: Text(user['name'][0]),
-                  ),
-                  title: Text(user['name']),
-                  subtitle: Text(user['email']),
-                  trailing: const Icon(Icons.arrow_forward),
-                  onTap: () {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text('${user['name']} ajouté'),
-                        duration: const Duration(seconds: 2),
+                child: Card(
+                  elevation: 2,
+                  child: ListTile(
+                    leading: CircleAvatar(
+                      backgroundColor: Colors.blue.shade100,
+                      child: Text(
+                        user['name'][0],
+                        style: TextStyle(color: Colors.blue.shade900),
                       ),
-                    );
-                  },
+                    ),
+                    title: Text(user['name']),
+                    subtitle: Text(user['email']),
+                    trailing: const Icon(Icons.arrow_forward),
+                    onTap: () {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text('${user['name']} ajouté'),
+                          duration: const Duration(seconds: 2),
+                        ),
+                      );
+                    },
+                  ),
                 ),
               );
             },
